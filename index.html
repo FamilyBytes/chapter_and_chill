@@ -14,9 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chapter &amp; Chill">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: 'Caveat'; src: url('fonts/Caveat.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+  @font-face { font-family: 'Patrick Hand'; src: url('fonts/PatrickHand-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
   :root {
     /* Paleta base de la app (beige / marrón suave) */
     --app-bg: #f7f1e8; --app-card: #fffcf7; --app-soft: #efe5d7; --app-line: #e4d6c3;
@@ -441,11 +441,6 @@
   .iconos button.sel { background: var(--accent); border-color: var(--accent); }
   .portada-ctrl { display: grid; grid-template-columns: 110px 1fr; gap: var(--s4); align-items: start; }
   .portada-ctrl .derecha { display: flex; flex-direction: column; gap: var(--s3); min-width: 0; }
-  .resultados { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: var(--s2); }
-  .resultados:empty { display: none; }
-  .resultados button { border: 2px solid transparent; border-radius: var(--r-sm); overflow: hidden; padding: 0; cursor: pointer; background: var(--soft); aspect-ratio: 2/3; }
-  .resultados button:hover { border-color: var(--accent-strong); }
-  .resultados img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .form-acciones { margin-top: var(--s6); padding-top: var(--s5); border-top: 1px solid var(--line); }
   .resumen-plan h3 { font-size: 1.7rem; color: var(--accent-strong); margin-bottom: var(--s2); }
   .resumen-plan p + p { margin-top: var(--s1); }
@@ -459,6 +454,19 @@
   .panel-grid .full { grid-column: 1 / -1; }
   .panel > p { color: var(--muted); margin-bottom: var(--s4); }
   .panel .stats { margin-top: 0; }
+  .almacenamiento { margin-top: var(--s4); color: var(--muted); font-size: .9rem; }
+  .almacenamiento p + p { margin-top: var(--s2); }
+  .almacenamiento b { color: var(--text); font-weight: 400; }
+  .almacenamiento .barra { margin-top: var(--s2); }
+  .almacenamiento .barra + p { margin-top: var(--s2); }
+  #exportarLegado[hidden] { display: none; }
+  .carga-app { display: grid; gap: var(--s4); max-width: 700px; margin: var(--s7) auto; }
+  .carga-bloque { height: 110px; border-radius: var(--r-lg); background: var(--app-soft); animation: carga-pulso 1.4s ease-in-out infinite alternate; }
+  .carga-bloque:first-child { height: 48px; width: 65%; }
+  .error-almacenamiento { padding: var(--s3) var(--s4); background: #fbebe7; color: #803b32; text-align: center; }
+  .guardando-app { position: fixed; z-index: 100; bottom: var(--s4); left: 50%; transform: translateX(-50%); padding: var(--s3) var(--s4); border-radius: var(--r-pill); background: var(--app-strong); color: white; }
+  @keyframes carga-pulso { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .carga-bloque { animation: none; } }
   .lista-cal { display: flex; flex-direction: column; }
   .fila-cal { display: grid; grid-template-columns: 44px 1fr 180px auto; gap: var(--s4); align-items: center; padding: var(--s3) 0; }
   .fila-cal + .fila-cal { border-top: 1px solid var(--line); }
@@ -599,8 +607,8 @@
   .aj-tag { display: flex; flex-direction: column; gap: 4px; font-size: .95rem; color: var(--muted); }
   .share-ajustes > .btn.primario { align-self: center; }
 
-  /* Tarjeta story 9:16 — rectangular a propósito para que la captura no muestre esquinas */
-  .share-slide, .captura-marco { container-type: inline-size; }
+  /* Tarjeta story 9:16 */
+  .share-slide { container-type: inline-size; }
   .story {
     position: relative; width: 100%; aspect-ratio: 9 / 16; border-radius: 0; overflow: hidden;
     background: radial-gradient(120% 70% at 85% 0%, var(--accent) 0%, transparent 60%),
@@ -669,16 +677,8 @@
   .st-dias span.on { background: var(--accent-strong); }
   .st-dias span.hoy { box-shadow: 0 0 0 .8cqw color-mix(in srgb, var(--accent-strong) 35%, transparent); }
 
-  /* Modo captura: la tarjeta ocupa la pantalla */
-  .captura-capa { position: fixed; inset: 0; z-index: 90; background: var(--day-bg); display: grid; place-items: center; cursor: pointer; animation: shareIn .25s ease both; }
-  .captura-marco { width: min(100vw, calc(100dvh * 9 / 16)); }
-  .captura-aviso {
-    position: fixed; left: 50%; bottom: max(var(--s5), env(safe-area-inset-bottom)); transform: translateX(-50%);
-    background: rgba(80, 60, 45, .85); color: #fffaf2; padding: var(--s2) var(--s4); border-radius: var(--r-pill);
-    display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; font-size: .95rem; pointer-events: none;
-    animation: avisoFuera 2.6s ease forwards;
-  }
-  @keyframes avisoFuera { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  .share-estado { color: var(--app-strong); text-align: center; margin: var(--s2) var(--s4) 0; }
+  .share-estado:empty { display: none; }
   @media (max-width: 640px) {
     .share-modal { --cw: min(80vw, calc((100cqh - 16px) * 9 / 16)); }
     .share-top { padding: 0 var(--s4); }
@@ -686,11 +686,6 @@
     .share-flecha { display: none; }
     .share-track { gap: var(--s3); }
     .share-puntos button { padding: 0 var(--s2); font-size: .9rem; }
-  }
-  /* En móviles alargados la story llena toda la pantalla para la captura */
-  @media (max-width: 640px) and (max-aspect-ratio: 9 / 16) {
-    .captura-marco { width: 100vw; }
-    .captura-capa .story { height: 100dvh; aspect-ratio: auto; }
   }
   @media (prefers-reduced-motion: reduce) {
     .share-fondo span { animation: none; }
@@ -830,6 +825,7 @@
     background: #fffdf9; border: 1px solid var(--app-line); border-radius: var(--r-lg); box-shadow: 0 14px 36px rgba(120, 90, 60, .18);
     opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.97); transform-origin: top right; transition: opacity .18s, transform .18s, visibility .18s;
   }
+  .topbar.midiendo nav { transition: none; }
   .topbar.estrecha nav.abierto { opacity: 1; visibility: visible; transform: none; }
   .topbar.estrecha nav a { width: auto; height: 44px; padding: 0 var(--s4); justify-content: flex-start; }
   .topbar.estrecha nav a span { display: inline; }
@@ -854,8 +850,11 @@
   </div>
 </header>
 
-<main class="wrap" id="app"></main>
+<div class="error-almacenamiento" id="storage-conflict" role="alert" hidden>Los datos cambiaron en otra pestaña. Exporta tus cambios antes de recargar.</div>
+<div class="error-almacenamiento" id="legacy-conflict" role="alert" hidden>Hay datos anteriores modificados que no se han combinado automáticamente. <button class="btn mini" id="legacy-download">Descargar datos anteriores</button></div>
+<main class="wrap" id="app"><div class="carga-app" role="status" aria-label="Cargando tus calendarios"><div class="carga-bloque"></div><div class="carga-bloque"></div><div class="carga-bloque"></div></div></main>
 <footer id="footer"></footer>
+<div class="guardando-app" id="guardando-app" role="status" hidden>Guardando cambios…</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -908,8 +907,7 @@ const ICON_PATHS = {
   type: '<path d="M5 7.5V5.5h14v2M12 5.5v13M9 18.5h6"/>',
   reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4h4"/>',
   quote: '<path class="rel" d="M5 11.5c0-3 1.6-5 4.2-5.8l.5 1.3C8.3 7.7 7.6 8.8 7.5 10.2h1.7a1.8 1.8 0 0 1 1.8 1.8v2.7a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 14.7zM13 11.5c0-3 1.6-5 4.2-5.8l.5 1.3c-1.4.7-2.1 1.8-2.2 3.2h1.7a1.8 1.8 0 0 1 1.8 1.8v2.7a1.8 1.8 0 0 1-1.8 1.8h-2.4a1.8 1.8 0 0 1-1.8-1.8z"/>',
-  note: '<path d="M6.5 4h8l4 4v10a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M14.5 4v4h4M8 12.5h8M8 16h5"/>',
-  camera: '<path d="M4.5 9a2 2 0 0 1 2-2h1.8l1.2-2h5l1.2 2h1.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.2"/>'
+  note: '<path d="M6.5 4h8l4 4v10a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M14.5 4v4h4M8 12.5h8M8 16h5"/>'
 };
 const MARK_ICONS = ['heart', 'star', 'sparkle', 'flower', 'butterfly', 'flame', 'moon', 'book', 'cup', 'dagger', 'crown', 'leaf'];
 const MARK_NAMES = { heart: 'Corazón', star: 'Estrella', sparkle: 'Destello', flower: 'Flor', butterfly: 'Mariposa', flame: 'Llama', moon: 'Luna', book: 'Libro', cup: 'Café', dagger: 'Daga', crown: 'Corona', leaf: 'Hoja' };
@@ -1086,8 +1084,9 @@ function normalizeCal(c) {
     totalChapters: Math.max(1, parseInt(c.totalChapters) || 1), prologue: !!c.prologue, epilogue: !!c.epilogue,
     lastRead: Math.max(0, parseInt(c.lastRead) || 0), readingStart: c.readingStart || '',
     planStart: c.planStart, planEnd: c.planEnd, restDays: Array.isArray(c.restDays) ? c.restDays.map(Number) : [],
-    cover: isHttpUrl(c.cover) ? c.cover : null, // solo enlaces: no se guardan imágenes
-    autoCover: !!c.autoCover, theme,
+    cover: isHttpUrl(c.cover) ? c.cover : null,
+    coverId: typeof c.coverId === 'string' && c.coverId.length <= 100 ? c.coverId : null,
+    theme,
     finalMessage: String(c.finalMessage || ''), done: Array.isArray(c.done) ? c.done.map(String) : [],
     rating: Math.min(5, Math.max(0, Math.round((Number(c.rating) || 0) * 2) / 2)),
     spice: Math.min(5, Math.max(0, parseInt(c.spice) || 0)),
@@ -1101,21 +1100,18 @@ function normalizeCal(c) {
   return out;
 }
 
-function seedWildLove() {
+function seedWildLove(legacy = null) {
   const cal = normalizeCal({
     id: 'wild-love', title: 'Wild Love', author: 'Elsie Silver',
     totalChapters: 44, prologue: false, epilogue: true, lastRead: 18,
     readingStart: '2026-10-27', planStart: '2026-11-16', planEnd: '2026-11-29', restDays: [],
-    cover: null, autoCover: true, theme: { accent: '#f2b8c6', font: 'Caveat', icon: 'heart' },
+    cover: null, theme: { accent: '#f2b8c6', font: 'Caveat', icon: 'heart' },
     finalMessage: '¡Terminaste Wild Love! Rose Hill siempre tendrá un hueco en tu corazón.'
   });
   // Recupera el progreso del primer calendario (sus claves se guardaron con toISOString)
-  try {
-    const old = JSON.parse(localStorage.getItem(OLD_KEY));
-    if (old && Array.isArray(old.hechos)) {
-      buildPlan(cal).forEach(d => { if (old.hechos.includes(d.date.toISOString().slice(0, 10))) cal.done.push(d.key); });
-    }
-  } catch (e) { /* sin datos previos */ }
+  if (legacy && Array.isArray(legacy.hechos)) {
+    buildPlan(cal).forEach(d => { if (legacy.hechos.includes(d.date.toISOString().slice(0, 10))) cal.done.push(d.key); });
+  }
   return cal;
 }
 
@@ -1130,25 +1126,8 @@ function normalizeShare(s) {
     tag: typeof s.tag === 'string' ? s.tag.slice(0, 30) : SHARE_DEFAULT.tag
   };
 }
-function loadDB() {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (data && Array.isArray(data.calendars)) return { version: 1, calendars: data.calendars.map(normalizeCal), share: normalizeShare(data.share) };
-  } catch (e) { /* datos corruptos: empezamos de cero */ }
-  return { version: 1, calendars: [seedWildLove()], share: normalizeShare() };
-}
-let db = loadDB();
-
-function saveDB() {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(db));
-    return true;
-  } catch (e) {
-    toast('No hay espacio suficiente en el navegador.', 'warning');
-    return false;
-  }
-}
-saveDB();
+let db = null, dbRevision = 0, legacySnapshots = null, appReady = false, storageConflict = false;
+let saveQueue = Promise.resolve(), saveGeneration = 0;
 
 const getCal = id => db.calendars.find(c => c.id === id);
 
@@ -1251,11 +1230,250 @@ function progress(cal) {
   };
 }
 
-/* ================== Portadas (solo URL) ================== */
+/* ================== Portadas ================== */
+const coverBlobs = new Map(), coverUrls = new Map();
+const newCoverId = () => uid() + uid();
+
+function dataTransaction(stores, mode, action) {
+  return new Promise((resolve, reject) => {
+    let blocked = false;
+    const request = indexedDB.open('chapterChill_covers', 2);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('covers')) request.result.createObjectStore('covers');
+      if (!request.result.objectStoreNames.contains('app')) request.result.createObjectStore('app');
+    };
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => { blocked = true; reject(new Error('La base de portadas está bloqueada')); };
+    request.onsuccess = () => {
+      const database = request.result;
+      if (blocked) { database.close(); return; }
+      let result, tx;
+      try {
+        tx = database.transaction(stores, mode);
+        result = action(tx);
+        tx.oncomplete = () => { database.close(); resolve(result); };
+        tx.onabort = () => { database.close(); reject(tx.error || new Error('Transacción cancelada')); };
+      } catch (error) {
+        if (tx) tx.abort();
+        database.close();
+        reject(error);
+      }
+    };
+  });
+}
+
+function coverStore(mode, action) {
+  return dataTransaction(['covers'], mode, tx => action(tx.objectStore('covers')));
+}
+
+async function loadDB() {
+  const result = {};
+  try {
+    await dataTransaction(['app'], 'readwrite', tx => {
+      const store = tx.objectStore('app'), request = store.get('state');
+      request.onsuccess = () => {
+        try {
+          if (request.result) {
+            result.state = request.result;
+            return;
+          }
+          const current = localStorage.getItem(STORE_KEY);
+          const old = localStorage.getItem(OLD_KEY);
+          let data;
+          if (current !== null) {
+            const parsed = JSON.parse(current);
+            if (!parsed || !Array.isArray(parsed.calendars)) throw new Error('Los datos anteriores no tienen un formato válido');
+            data = { version: 1, calendars: parsed.calendars.map(normalizeCal), share: normalizeShare(parsed.share) };
+          } else {
+            const legacy = old === null ? null : JSON.parse(old);
+            if (legacy !== null && (!legacy || !Array.isArray(legacy.hechos))) throw new Error('Los datos antiguos no tienen un formato válido');
+            data = { version: 1, calendars: [seedWildLove(legacy)], share: normalizeShare() };
+          }
+          result.state = { revision: 1, data, legacySnapshots: { current, old: current === null ? old : null } };
+          store.put(result.state, 'state');
+        } catch (error) {
+          result.error = error;
+          tx.abort();
+        }
+      };
+    });
+  } catch (error) {
+    throw result.error || error;
+  }
+  const state = result.state;
+  if (!state || !state.data || !Array.isArray(state.data.calendars) || !Number.isSafeInteger(state.revision)) {
+    throw new Error('Los datos guardados no tienen un formato válido');
+  }
+  db = { version: 1, calendars: state.data.calendars.map(normalizeCal), share: normalizeShare(state.data.share) };
+  dbRevision = state.revision;
+  legacySnapshots = state.legacySnapshots;
+  try {
+    const current = localStorage.getItem(STORE_KEY);
+    const old = localStorage.getItem(OLD_KEY);
+    if (legacySnapshots && ((current !== null && current !== legacySnapshots.current) ||
+      (legacySnapshots.old !== null && old !== null && old !== legacySnapshots.old))) {
+      $('#legacy-conflict').hidden = false;
+    }
+  } catch (error) {
+    console.error('No se pudieron comprobar los datos anteriores', error);
+    toast('No se pudieron comprobar los datos de versiones anteriores.', 'warning');
+  }
+}
+
+function saveDB(images = [], exclusive = false) {
+  if (exclusive) {
+    $('.topbar').inert = true;
+    $('#app').inert = true;
+    $('#guardando-app').hidden = false;
+  }
+  const snapshot = JSON.parse(JSON.stringify(db));
+  const generation = saveGeneration;
+  const operation = saveQueue.then(async () => {
+    if (generation !== saveGeneration) throw new Error('Se canceló el guardado por un error anterior');
+    if (storageConflict) throw new Error('Los datos cambiaron en otra pestaña');
+    let conflict = false, writeError = null;
+    try {
+      await dataTransaction(['app', 'covers'], 'readwrite', tx => {
+        const store = tx.objectStore('app'), request = store.get('state');
+        request.onsuccess = () => {
+          try {
+            const state = request.result;
+            if (!state || state.revision !== dbRevision) {
+              conflict = true;
+              tx.abort();
+              return;
+            }
+            images.forEach(([id, blob]) => tx.objectStore('covers').put(blob, id));
+            store.put({ ...state, revision: dbRevision + 1, data: snapshot }, 'state');
+          } catch (error) {
+            writeError = error;
+            tx.abort();
+          }
+        };
+      });
+    } catch (error) {
+      if (conflict) {
+        storageConflict = true;
+        $('#storage-conflict').hidden = false;
+        throw new Error('Los datos cambiaron en otra pestaña. Exporta tus cambios antes de recargar.');
+      }
+      throw writeError || error;
+    }
+    dbRevision++;
+    images.forEach(([id, blob]) => rememberCover(id, blob));
+    return true;
+  }).catch(error => {
+    if (generation === saveGeneration) saveGeneration++;
+    console.error('No se pudieron guardar los datos', error);
+    toast(storageConflict ? 'Otra pestaña modificó los datos. Exporta tus cambios antes de recargar.' : 'No se pudieron guardar los datos. Comprueba el espacio disponible.', 'warning');
+    return false;
+  });
+  saveQueue = operation;
+  if (!exclusive) return operation;
+  return operation.finally(() => {
+    $('.topbar').inert = false;
+    $('#app').inert = false;
+    $('#guardando-app').hidden = true;
+  });
+}
+
+function rememberCover(id, blob) {
+  coverBlobs.set(id, blob);
+  coverUrls.set(id, URL.createObjectURL(blob));
+}
+
+async function loadCovers() {
+  const ids = [...new Set(db.calendars.map(c => c.coverId).filter(Boolean))];
+  if (!ids.length) return;
+  const found = new Map();
+  await coverStore('readonly', store => ids.forEach(id => {
+    const req = store.get(id);
+    req.onsuccess = () => { if (req.result instanceof Blob) found.set(id, req.result); };
+  }));
+  found.forEach((blob, id) => rememberCover(id, blob));
+  if (found.size !== ids.length) throw new Error('Faltan portadas guardadas');
+}
+
+async function removeUnusedCovers(ids) {
+  ids = [...new Set(ids.filter(Boolean))];
+  if (!ids.length) return true;
+  try {
+    const deleted = [];
+    await dataTransaction(['app', 'covers'], 'readwrite', tx => {
+      const request = tx.objectStore('app').get('state');
+      request.onsuccess = () => {
+        const state = request.result;
+        if (!state || !state.data || !Array.isArray(state.data.calendars)) { tx.abort(); return; }
+        ids.filter(id => !state.data.calendars.some(c => c.coverId === id)).forEach(id => {
+          tx.objectStore('covers').delete(id);
+          deleted.push(id);
+        });
+      };
+    });
+    deleted.forEach(id => {
+      if (coverUrls.has(id)) URL.revokeObjectURL(coverUrls.get(id));
+      coverUrls.delete(id);
+      coverBlobs.delete(id);
+    });
+    return true;
+  } catch (error) {
+    console.error('No se pudieron eliminar las portadas', error);
+    toast('No se pudieron liberar las imágenes antiguas.', 'warning');
+    return false;
+  }
+}
+
+function blobDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function loadCoverImage(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error('No se pudo leer esta imagen.'));
+      image.src = url;
+    });
+    if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth * image.naturalHeight > 40000000) {
+      throw new Error('La imagen es demasiado grande.');
+    }
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function compressCover(file) {
+  if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) {
+    throw new Error('Elige una imagen de hasta 20 MB.');
+  }
+  const image = await loadCoverImage(file);
+  const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No se pudo procesar la imagen.');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return await new Promise((resolve, reject) => canvas.toBlob(
+    blob => blob ? resolve(blob) : reject(new Error('No se pudo comprimir la imagen.')), 'image/jpeg', .82
+  ));
+}
+
 const fallbackInner = cal => `<span>${esc(cal.title || 'Tu libro')}</span>${cal.author ? `<small>${esc(cal.author)}</small>` : ''}`;
 function coverHTML(cal, extra = '') {
-  const inner = cal.cover
-    ? `<img src="${esc(cal.cover)}" alt="Portada de ${esc(cal.title)}" loading="lazy" referrerpolicy="no-referrer" data-fb="${esc(fallbackInner(cal))}">`
+  const src = cal.coverPreview || (cal.coverId ? coverUrls.get(cal.coverId) : cal.cover);
+  const inner = src
+    ? `<img src="${esc(src)}" alt="Portada de ${esc(cal.title)}" loading="lazy" referrerpolicy="no-referrer" data-fb="${esc(fallbackInner(cal))}">`
     : `<div class="fallback">${fallbackInner(cal)}</div>`;
   return `<div class="portada">${inner}${extra}</div>`;
 }
@@ -1270,32 +1488,9 @@ document.addEventListener('error', e => {
   }
 }, true);
 
-async function searchCovers(query) {
-  const res = await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=16&q=' + encodeURIComponent(query));
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
-  return (data.items || []).filter(it => it.volumeInfo && it.volumeInfo.imageLinks).map(it => {
-    const l = it.volumeInfo.imageLinks;
-    const src = (l.thumbnail || l.smallThumbnail).replace('http://', 'https://').replace('&edge=curl', '');
-    return { title: it.volumeInfo.title, authors: (it.volumeInfo.authors || []).join(', '), src, big: src.replace(/zoom=\d/, 'zoom=1') };
-  });
-}
-async function resolveAutoCovers() {
-  for (const cal of db.calendars.filter(c => c.autoCover && !c.cover)) {
-    try {
-      const r = await searchCovers(`intitle:"${cal.title}"${cal.author ? ' inauthor:' + cal.author : ''}`);
-      cal.autoCover = false;
-      if (r.length) {
-        cal.cover = r[0].big;
-        saveDB();
-        if ((location.hash || '#/') === '#/') viewLibrary();
-      }
-    } catch (e) { /* sin conexión o límite de Google: se reintenta en otra visita */ }
-  }
-}
-
 /* ================== Router ================== */
 function route() {
+  if (!appReady) return;
   const [r, id] = (location.hash.slice(1) || '/').split('/').filter(Boolean);
   $$('#nav a').forEach(a => a.classList.toggle('activo', a.dataset.ruta === (r || '') || (r === 'editar' && a.dataset.ruta === 'nuevo')));
   const activo = $('#nav a.activo');
@@ -1344,7 +1539,6 @@ function viewLibrary() {
         <div class="autor">Tu próximo book boyfriend te espera</div>
       </a>
     </section>`;
-  resolveAutoCovers();
 }
 
 /* ================== Vista: Calendario ================== */
@@ -1373,11 +1567,12 @@ async function recalcular(cal) {
   })) return;
   r.aplicar();
   cal.updatedAt = Date.now();
-  saveDB();
+  const saved = await saveDB();
+  if (location.hash !== '#/cal/' + cal.id) return;
   const y = window.scrollY;
   viewCalendar(cal);
   window.scrollTo({ top: y });
-  toast('Plan recalculado', 'replan');
+  if (saved) toast('Plan recalculado', 'replan');
 }
 
 function viewCalendar(cal) {
@@ -1458,13 +1653,14 @@ function viewCalendar(cal) {
   lastPct[cal.id] = p.pct;
   mountDiario(cal);
 
-  $$('.dia:not(.descanso)').forEach(btn => btn.addEventListener('click', ev => {
+  $$('.dia:not(.descanso)').forEach(btn => btn.addEventListener('click', async ev => {
     const k = btn.dataset.key;
     const i = cal.done.indexOf(k);
     if (i >= 0) cal.done.splice(i, 1);
     else { cal.done.push(k); burst(ev, btn, cal.theme.icon); }
     cal.updatedAt = Date.now();
-    saveDB();
+    await saveDB();
+    if (!btn.isConnected) return;
     const y = window.scrollY;
     viewCalendar(cal);
     window.scrollTo({ top: y });
@@ -1479,9 +1675,10 @@ function viewCalendar(cal) {
     })) return;
     cal.reorg = null;
     cal.updatedAt = Date.now();
-    saveDB();
+    const saved = await saveDB();
+    if (location.hash !== '#/cal/' + cal.id) return;
     viewCalendar(cal);
-    toast('Plan original recuperado', 'calendar');
+    if (saved) toast('Plan original recuperado', 'calendar');
   });
   $('#reset').addEventListener('click', async () => {
     const n = cal.done.length;
@@ -1495,9 +1692,10 @@ function viewCalendar(cal) {
     cal.done = [];
     cal.reorg = null;
     cal.updatedAt = Date.now();
-    saveDB();
+    const saved = await saveDB();
+    if (location.hash !== '#/cal/' + cal.id) return;
     viewCalendar(cal);
-    toast('Progreso reiniciado', 'reset');
+    if (saved) toast('Progreso reiniciado', 'reset');
   });
   $('#compartir').addEventListener('click', () => openShare(cal));
   $('#exportarUno').addEventListener('click', () => exportCalendars([cal], `${slug(cal.title)}.json`));
@@ -1549,11 +1747,23 @@ function diarioHTML(cal) {
 }
 
 function mountDiario(cal) {
-  let guardarT;
+  let guardarT, versionGuardado = 0;
+  const guardado = $('#d-guardado');
   const guardar = (inmediato) => {
     clearTimeout(guardarT);
-    const hazlo = () => { cal.updatedAt = Date.now(); if (saveDB()) $('#d-guardado') && $('#d-guardado').classList.add('ok'); };
-    inmediato ? hazlo() : (guardarT = setTimeout(hazlo, 450));
+    const version = ++versionGuardado;
+    guardado.classList.remove('ok');
+    guardado.innerHTML = `${ic('save')}Guardando…`;
+    const hazlo = async () => {
+      cal.updatedAt = Date.now();
+      const saved = await saveDB();
+      if (version !== versionGuardado || !guardado.isConnected) return saved;
+      guardado.innerHTML = saved ? `${ic('check')}Guardado` : `${ic('warning')}No se pudo guardar`;
+      guardado.classList.toggle('ok', saved);
+      return saved;
+    };
+    if (inmediato) return hazlo();
+    guardarT = setTimeout(hazlo, 450);
   };
 
   // Puntuación con medias estrellas
@@ -1638,15 +1848,16 @@ function mountDiario(cal) {
     pintarFrases();
   });
   const frase = $('#d-frase');
-  $('#d-form').addEventListener('submit', e => {
+  $('#d-form').addEventListener('submit', async e => {
     e.preventDefault();
     const text = frase.value.trim();
     if (!text) { frase.focus(); return toast('Escribe la frase primero', 'warning'); }
     cal.quotes.push({ id: uid(), text, ref: $('#d-ref').value.trim(), fav: false, at: Date.now() });
     frase.value = ''; $('#d-ref').value = '';
-    guardar(true);
+    const saved = await guardar(true);
+    if (!lista.isConnected) return;
     pintarFrases();
-    toast('Frase guardada', 'quote');
+    if (saved) toast('Frase guardada', 'quote');
   });
   frase.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#d-form').requestSubmit(); });
 
@@ -1819,6 +2030,80 @@ function storyCards(cal, quoteId) {
   ];
 }
 
+let storyFontsPromise;
+function storyFonts() {
+  if (!storyFontsPromise) {
+    storyFontsPromise = Promise.all(['fonts/Caveat.ttf', 'fonts/PatrickHand-Regular.ttf'].map(async path => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('No se pudieron cargar las fuentes de la tarjeta.');
+      return blobDataURL(await response.blob());
+    })).catch(error => {
+      storyFontsPromise = null;
+      console.error('No se pudieron preparar las fuentes', error);
+      throw new Error('No se pudieron cargar las fuentes. Comprueba que la app está actualizada y vuelve a intentarlo.');
+    });
+  }
+  return storyFontsPromise;
+}
+
+async function storyImage(story) {
+  await document.fonts.ready;
+  if (!story.isConnected) throw new Error('La tarjeta ha cambiado. Inténtalo de nuevo.');
+  const clone = story.cloneNode(true);
+  const originals = [story, ...story.querySelectorAll('*')];
+  const copies = [clone, ...clone.querySelectorAll('*')];
+  const copyStyle = (source, target) => {
+    for (let i = 0; i < source.length; i++) {
+      const property = source[i];
+      target.style.setProperty(property, source.getPropertyValue(property), source.getPropertyPriority(property));
+    }
+  };
+  originals.forEach((element, i) => copyStyle(getComputedStyle(element), copies[i]));
+  const style = getComputedStyle(story);
+  const width = parseFloat(style.width), height = parseFloat(style.height);
+  if (!(width > 0 && height > 0)) throw new Error('No se pudo preparar la tarjeta.');
+
+  const border = document.createElement('div');
+  copyStyle(getComputedStyle(story, '::before'), border);
+  clone.prepend(border);
+
+  const images = originals.map((element, i) => ({ element, copy: copies[i] })).filter(item => item.element.tagName === 'IMG');
+  const [fonts] = await Promise.all([
+    storyFonts(),
+    ...images.map(async ({ element, copy }) => {
+      try {
+        const response = await fetch(element.currentSrc || element.src, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!response.ok) throw new Error('No se pudo cargar la portada.');
+        copy.src = await blobDataURL(await response.blob());
+        copy.removeAttribute('srcset');
+        copy.removeAttribute('loading');
+      } catch (error) {
+        console.error('No se pudo incluir la portada', error);
+        throw new Error('No se puede incluir esta portada. Si es un enlace antiguo, súbela desde Editar y vuelve a intentarlo.');
+      }
+    })
+  ]);
+  const fontCSS = `@font-face{font-family:Caveat;src:url(${fonts[0]}) format('truetype');font-weight:400 700}
+    @font-face{font-family:'Patrick Hand';src:url(${fonts[1]}) format('truetype');font-weight:400}`;
+  const html = new XMLSerializer().serializeToString(clone);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${fontCSS}</style>${html}</div></foreignObject></svg>`;
+  const image = new Image();
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new Error('Este navegador no pudo generar la imagen.'));
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Este navegador no pudo generar la imagen.');
+  context.drawImage(image, 0, 0);
+  return await new Promise((resolve, reject) => canvas.toBlob(
+    blob => blob ? resolve(blob) : reject(new Error('No se pudo crear el archivo PNG.')), 'image/png'
+  ));
+}
+
 function openShare(cal, start = 0) {
   let actual = start, quoteId = null;
   const prevFocus = document.activeElement;
@@ -1830,7 +2115,7 @@ function openShare(cal, start = 0) {
   modal.innerHTML = `
     <div class="share-fondo" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="share-top">
-      <div><h2>Comparte tu lectura</h2><p>Elige una tarjeta y hazle una captura</p></div>
+      <div><h2>Comparte tu lectura</h2><p>Elige una tarjeta y descárgala</p></div>
       <button class="btn redondo" data-act="cerrar" aria-label="Cerrar">${ic('close')}</button>
     </div>
     <div class="share-carrusel">
@@ -1841,10 +2126,11 @@ function openShare(cal, start = 0) {
     <div class="share-puntos" role="tablist"></div>
     <div class="share-extra"></div>
     <div class="share-acciones">
-      <button class="btn primario" data-act="captura">${ic('camera')}Modo captura</button>
+      <button class="btn primario" data-act="descargar">${ic('download')}Descargar imagen</button>
       <button class="btn" data-act="ajustes" aria-expanded="false">${ic('sliders')}Personalizar</button>
       <button class="btn redondo" data-act="texto" aria-label="Copiar texto" title="Copiar texto">${ic('copy')}</button>
     </div>
+    <p class="share-estado" role="status" aria-live="polite"></p>
     <div class="share-ajustes" hidden>
       <div class="aj-cab">
         <label class="switch"><input type="checkbox" id="aj-show"> Marca de agua</label>
@@ -1918,7 +2204,6 @@ function openShare(cal, start = 0) {
     setTimeout(() => modal.remove(), 220);
     if (prevFocus) prevFocus.focus({ preventScroll: true });
   };
-  const salirCaptura = () => { const c = $('.captura-capa', modal); if (c) c.remove(); };
   const ajustes = $('.share-ajustes', modal);
   const pintarAjustes = () => {
     const s = db.share;
@@ -1953,15 +2238,27 @@ function openShare(cal, start = 0) {
     pintarAjustes();
     aplicarFirma();
   });
-  const captura = () => {
-    const capa = document.createElement('div');
-    capa.className = 'captura-capa';
-    capa.innerHTML = `<div class="captura-marco">${$('.story', slides()[actual]).outerHTML}</div><span class="captura-aviso">${ic('camera')}Haz la captura · toca para salir</span>`;
-    capa.addEventListener('click', salirCaptura);
-    modal.appendChild(capa);
+  const descargar = async button => {
+    const slide = slides()[actual];
+    const story = slide && $('.story', slide);
+    const status = $('.share-estado', modal);
+    button.disabled = true;
+    status.textContent = 'Preparando imagen…';
+    try {
+      if (!story) throw new Error('No se encontró la tarjeta seleccionada.');
+      const nombre = storyCards(cal, quoteId)[actual].id;
+      const blob = await storyImage(story);
+      download(`${slug(cal.title) || 'calendario'}-${nombre}.png`, blob, 'image/png');
+      status.textContent = 'Imagen lista para descargar.';
+    } catch (error) {
+      console.error('No se pudo descargar la tarjeta', error);
+      status.textContent = location.protocol === 'file:' ? 'Para descargar imágenes, abre la app desde su dirección web o instálala.' : (error.message || 'No se pudo generar la imagen.');
+    } finally {
+      button.disabled = false;
+    }
   };
   function teclas(e) {
-    if (e.key === 'Escape') { e.stopPropagation(); $('.captura-capa', modal) ? salirCaptura() : !ajustes.hidden ? toggleAjustes(false) : cerrar(); }
+    if (e.key === 'Escape') { e.stopPropagation(); !ajustes.hidden ? toggleAjustes(false) : cerrar(); }
     else if (e.key === 'ArrowRight' && !e.target.closest('input, textarea')) { e.preventDefault(); ir(actual + 1); }
     else if (e.key === 'ArrowLeft' && !e.target.closest('input, textarea')) { e.preventDefault(); ir(actual - 1); }
   }
@@ -1973,7 +2270,7 @@ function openShare(cal, start = 0) {
     if (a === 'cerrar') cerrar();
     else if (a === 'prev') ir(actual - 1);
     else if (a === 'next') ir(actual + 1);
-    else if (a === 'captura') captura();
+    else if (a === 'descargar') descargar(b);
     else if (a === 'ajustes') toggleAjustes(ajustes.hidden);
     else if (a === 'aj-ok') toggleAjustes(false);
     else if (a === 'aj-reset') { db.share = normalizeShare(SHARE_DEFAULT); pintarAjustes(); aplicarFirma(); }
@@ -2261,6 +2558,7 @@ function viewForm(existing) {
     finalMessage: '¡Libro terminado! Que empiece la resaca lectora.'
   });
   if (!existing) draft.title = '';
+  let pendingCover = null;
   applyTheme(draft.theme);
   const esPreset = c => PALETTES.some(p => p.c.toLowerCase() === c.toLowerCase());
 
@@ -2277,17 +2575,16 @@ function viewForm(existing) {
             <div class="campo"><label class="lbl" for="f-title">Título *</label><input type="text" id="f-title" maxlength="80" value="${esc(draft.title)}" placeholder="Ej. Wild Love"></div>
             <div class="campo"><label class="lbl" for="f-author">Autora / autor</label><input type="text" id="f-author" maxlength="60" value="${esc(draft.author)}" placeholder="Ej. Elsie Silver"></div>
             <div class="campo full">
-              <label class="lbl" for="f-url">Portada</label>
+              <span class="lbl">Portada</span>
               <div class="portada-ctrl">
                 <div id="f-cover-prev"></div>
                 <div class="derecha">
-                  <input type="url" id="f-url" placeholder="Pega la URL de una imagen (https://…)" value="${esc(draft.cover || '')}">
                   <div class="acciones">
-                    <button type="button" class="btn mini" id="f-google">${ic('search')} Buscar en Google Books</button>
+                    <button type="button" class="btn mini" id="f-image-btn">${ic('upload')} Subir imagen</button>
+                    <input type="file" id="f-image" accept="image/*" hidden>
                     <button type="button" class="btn mini peligro" id="f-nocover">${ic('close')} Quitar</button>
                   </div>
-                  <span class="ayuda">Solo se guarda el enlace. Sin portada se muestra el título.</span>
-                  <div class="resultados" id="f-resultados"></div>
+                  <span class="ayuda">La imagen elegida se reduce y guarda solo en este dispositivo.</span>
                 </div>
               </div>
             </div>
@@ -2484,7 +2781,7 @@ function viewForm(existing) {
   }
 
   form.addEventListener('input', e => {
-    if (e.target.id === 'f-url' || e.target.closest('.ctl-pop')) return;
+    if (e.target.id === 'f-image' || e.target.closest('.ctl-pop')) return;
     readForm();
     refresh();
   });
@@ -2504,69 +2801,78 @@ function viewForm(existing) {
     refresh();
   });
 
-  $('#f-url').addEventListener('change', e => {
-    const v = e.target.value.trim();
-    if (v && !isHttpUrl(v)) { toast('La URL debe empezar por http:// o https://', 'warning'); return; }
-    draft.cover = v || null;
-    draft.autoCover = false;
-    refresh();
-  });
   $('#f-nocover').addEventListener('click', () => {
+    pendingCover = null;
+    draft.coverPreview = null;
+    draft.coverId = null;
     draft.cover = null;
-    draft.autoCover = false;
-    $('#f-url').value = '';
-    $('#f-resultados').innerHTML = '';
     refresh();
   });
-  $('#f-google').addEventListener('click', async () => {
-    readForm();
-    if (!draft.title) { toast('Escribe primero el título', 'warning'); return; }
-    const cont = $('#f-resultados');
-    cont.innerHTML = '<span class="ayuda">Buscando…</span>';
+  $('#f-image-btn').addEventListener('click', () => $('#f-image').click());
+  $('#f-image').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const controls = [e.target, $('#f-image-btn'), $('#f-nocover'), $('button[type=submit]', form)];
+    controls.forEach(control => { control.disabled = true; });
     try {
-      const r = await searchCovers(`intitle:${draft.title}${draft.author ? ' inauthor:' + draft.author : ''}`);
-      cont.innerHTML = r.length
-        ? r.map((x, i) => `<button type="button" data-i="${i}" title="${esc(x.title)} · ${esc(x.authors)}"><img src="${esc(x.src)}" alt="${esc(x.title)}"></button>`).join('')
-        : '<span class="ayuda">No encontré portadas. Prueba a pegar una URL.</span>';
-      cont.onclick = e => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        draft.cover = r[b.dataset.i].big;
-        draft.autoCover = false;
-        $('#f-url').value = draft.cover;
-        refresh();
-      };
-    } catch (err) {
-      cont.innerHTML = '<span class="ayuda">Google Books no responde ahora mismo. Inténtalo en un rato o pega una URL.</span>';
+      const blob = await compressCover(file);
+      const preview = await blobDataURL(blob);
+      if (!form.isConnected) return;
+      pendingCover = blob;
+      draft.coverPreview = preview;
+      draft.coverId = null;
+      draft.cover = null;
+      refresh();
+    } catch (error) {
+      console.error('No se pudo preparar la portada', error);
+      toast(error.message || 'No se pudo preparar la imagen.', 'warning');
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
     }
   });
-
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     readForm();
-    const urlVal = $('#f-url').value.trim();
-    if (urlVal && isHttpUrl(urlVal)) draft.cover = urlVal;
     const errs = validate();
     if (errs.length) { toast(errs[0], 'warning'); return; }
     const validKeys = new Set(buildPlan(draft).filter(d => !d.rest).map(d => d.key));
     draft.done = draft.done.filter(k => validKeys.has(k));
     draft.updatedAt = Date.now();
-    const cal = normalizeCal(draft);
+    const submit = $('button[type=submit]', form);
+    const submitLabel = submit.innerHTML;
+    const fieldsets = $$('fieldset', form);
+    submit.disabled = true;
+    submit.innerHTML = `${ic('save')} Guardando…`;
+    fieldsets.forEach(fieldset => { fieldset.disabled = true; });
+    const newId = pendingCover ? newCoverId() : null;
+    const cal = normalizeCal({ ...draft, coverId: newId || draft.coverId });
     const idx = db.calendars.findIndex(c => c.id === cal.id);
     const backup = db.calendars.slice();
     if (idx >= 0) db.calendars[idx] = cal; else db.calendars.push(cal);
-    if (!saveDB()) { db.calendars = backup; return; }
-    toast(existing ? 'Cambios guardados' : 'Calendario creado', existing ? 'save' : 'sparkle');
-    location.hash = '#/cal/' + cal.id;
+    if (!await saveDB(newId ? [[newId, pendingCover]] : [], true)) {
+      db.calendars = backup;
+      submit.disabled = false;
+      submit.innerHTML = submitLabel;
+      fieldsets.forEach(fieldset => { fieldset.disabled = false; });
+      return;
+    }
+    const cleaned = !existing || existing.coverId === cal.coverId || await removeUnusedCovers([existing.coverId]);
+    if (cleaned) toast(existing ? 'Cambios guardados' : 'Calendario creado', existing ? 'save' : 'sparkle');
+    if (form.isConnected) location.hash = '#/cal/' + cal.id;
   });
 
   if (existing) {
     $('#f-del').addEventListener('click', () => deleteCalendar(existing.id));
-    $('#f-dup').addEventListener('click', () => {
+    $('#f-dup').addEventListener('click', async e => {
+      const button = e.currentTarget;
+      const label = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = `${ic('copy')} Duplicando…`;
       const copia = normalizeCal({ ...JSON.parse(JSON.stringify(existing)), id: uid(), title: existing.title + ' (copia)', done: [], rating: 0, spice: 0, notes: '', quotes: [], createdAt: Date.now(), updatedAt: Date.now() });
       db.calendars.push(copia);
-      if (saveDB()) { toast('Calendario duplicado', 'copy'); location.hash = '#/editar/' + copia.id; }
-      else db.calendars.pop();
+      if (await saveDB([], true)) { toast('Calendario duplicado', 'copy'); location.hash = '#/editar/' + copia.id; }
+      else { db.calendars = db.calendars.filter(c => c.id !== copia.id); button.disabled = false; button.innerHTML = label; }
     });
   }
 
@@ -2581,16 +2887,29 @@ async function deleteCalendar(id) {
     nota: 'No se puede deshacer', notaIcon: 'warning', icono: 'trash', ok: 'Eliminar', okIcon: 'trash', peligro: true
   });
   if (!si) return;
+  const backup = db.calendars;
   db.calendars = db.calendars.filter(c => c.id !== id);
-  saveDB();
-  toast('Calendario eliminado', 'trash');
+  if (!await saveDB([], true)) { db.calendars = backup; return; }
+  const cleaned = await removeUnusedCovers([cal.coverId]);
+  if (cleaned) toast('Calendario eliminado', 'trash');
   if (location.hash.startsWith('#/control')) viewControl(); else location.hash = '#/';
 }
 
 /* ================== Vista: Panel de control ================== */
-function exportCalendars(cals, nombre) {
-  download(nombre, JSON.stringify({ app: 'chapter-and-chill', version: 1, exportedAt: new Date().toISOString(), calendars: cals }, null, 2), 'application/json');
-  toast('Copia exportada', 'download');
+async function exportCalendars(cals, nombre) {
+  try {
+    const images = Object.create(null);
+    for (const id of new Set(cals.map(c => c.coverId).filter(Boolean))) {
+      const blob = coverBlobs.get(id);
+      if (!blob) throw new Error('Falta una portada guardada');
+      images[id] = await blobDataURL(blob);
+    }
+    download(nombre, JSON.stringify({ app: 'chapter-and-chill', version: 1, exportedAt: new Date().toISOString(), calendars: cals, images }, null, 2), 'application/json');
+    toast('Copia exportada', 'download');
+  } catch (error) {
+    console.error('No se pudo exportar la copia', error);
+    toast('No se pudo exportar la copia con sus imágenes.', 'warning');
+  }
 }
 
 function exportCSV() {
@@ -2609,14 +2928,46 @@ function exportCSV() {
 }
 
 function importFile(file, modo) {
+  const input = $('#impFile'), status = $('#impStatus');
+  if (input) input.disabled = true;
+  if (status) status.textContent = 'Importando calendarios y portadas…';
+  const finish = () => {
+    if (input) input.disabled = false;
+    if (status) status.textContent = '';
+  };
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onerror = () => { finish(); toast('No se pudo leer el archivo.', 'warning'); };
+  reader.onload = async () => {
     try {
-      const data = JSON.parse(reader.result);
-      const lista = Array.isArray(data) ? data : data.calendars;
-      if (!Array.isArray(lista)) throw new Error('formato');
-      const cals = lista.filter(c => c && c.title && c.planStart && c.planEnd).map(normalizeCal);
-      if (!cals.length) throw new Error('vacío');
+      let cals, entries;
+      try {
+        const data = JSON.parse(reader.result);
+        const lista = Array.isArray(data) ? data : data.calendars;
+        if (!Array.isArray(lista)) throw new Error('formato');
+        cals = lista.filter(c => c && c.title && c.planStart && c.planEnd).map(normalizeCal);
+        if (!cals.length) throw new Error('vacío');
+        entries = [];
+        const importedIds = new Map();
+        for (const cal of cals) {
+          if (!cal.coverId) continue;
+          const oldId = cal.coverId;
+          if (!importedIds.has(oldId)) {
+            const value = data.images && Object.prototype.hasOwnProperty.call(data.images, oldId) && data.images[oldId];
+            if (typeof value !== 'string' || value.length > 12 * 1024 * 1024 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]*={0,2}$/.test(value)) throw new Error('portada');
+            const [header, encoded] = value.split(',');
+            const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+            const blob = new Blob([bytes], { type: header.slice(5, header.indexOf(';')) });
+            await loadCoverImage(blob);
+            const id = newCoverId();
+            importedIds.set(oldId, id);
+            entries.push([id, blob]);
+          }
+          cal.coverId = importedIds.get(oldId);
+        }
+      } catch (e) {
+        toast('El archivo no es una copia válida de Chapter & Chill', 'warning');
+        return;
+      }
       const backup = db.calendars;
       if (modo === 'replace') db.calendars = cals;
       else {
@@ -2626,20 +2977,111 @@ function importFile(file, modo) {
           if (i >= 0) db.calendars[i] = c; else db.calendars.push(c);
         });
       }
-      if (!saveDB()) { db.calendars = backup; return; }
-      toast(`${cals.length} calendario(s) importado(s)`, 'upload');
-      viewControl();
-    } catch (e) {
-      toast('El archivo no es una copia válida de Chapter & Chill', 'warning');
+      if (!await saveDB(entries, true)) {
+        db.calendars = backup;
+        return;
+      }
+      const cleaned = await removeUnusedCovers([...backup.map(c => c.coverId), ...entries.map(([id]) => id)]);
+      if (cleaned) toast(`${cals.length} calendario(s) importado(s)`, 'upload');
+      if ((location.hash || '#/') === '#/control') viewControl();
+    } finally {
+      finish();
     }
   };
   reader.readAsText(file);
 }
 
+function exportarDatosAntiguos() {
+  try {
+    const current = localStorage.getItem(STORE_KEY);
+    const old = localStorage.getItem(OLD_KEY);
+    if (current === null && old === null) return toast('No se encontraron datos anteriores en este navegador.', 'warning');
+    if (current !== null) download('chapter-and-chill-datos-anteriores.json', current, 'application/json');
+    if (old !== null) download('chapter-and-chill-primer-calendario.json', old, 'application/json');
+  } catch (error) {
+    console.error('No se pudieron leer los datos anteriores', error);
+    toast('No se pudieron leer los datos anteriores.', 'warning');
+  }
+}
+
+async function verificarYLimpiar() {
+  if (!await saveDB()) throw new Error('No se pudieron guardar los cambios pendientes.');
+  const result = { missing: [] };
+  await dataTransaction(['app', 'covers'], 'readonly', tx => {
+    const request = tx.objectStore('app').get('state');
+    request.onsuccess = () => {
+      result.state = request.result;
+      if (!result.state || result.state.revision !== dbRevision || !result.state.data || !Array.isArray(result.state.data.calendars)) {
+        tx.abort();
+        return;
+      }
+      const ids = [...new Set(result.state.data.calendars.map(c => c.coverId).filter(Boolean))];
+      ids.forEach(id => {
+        const image = tx.objectStore('covers').get(id);
+        image.onsuccess = () => { if (!(image.result instanceof Blob)) result.missing.push(id); };
+      });
+    };
+  });
+  if (result.missing.length) throw new Error('Faltan portadas guardadas. No se han borrado los datos antiguos; restaura una copia si la tienes.');
+  if (JSON.stringify(result.state.data) !== JSON.stringify(db)) throw new Error('Hay cambios pendientes. Inténtalo de nuevo.');
+
+  const snapshots = result.state.legacySnapshots;
+  if (snapshots) {
+    const current = localStorage.getItem(STORE_KEY);
+    const old = localStorage.getItem(OLD_KEY);
+    if (current !== null && current !== snapshots.current) {
+      throw new Error('Los datos antiguos cambiaron en otra pestaña. No se han borrado; exporta una copia antes de continuar.');
+    }
+    if (snapshots.old !== null && old !== null && old !== snapshots.old) {
+      throw new Error('Los datos antiguos cambiaron en otra pestaña. No se han borrado; exporta una copia antes de continuar.');
+    }
+    if (current !== null) localStorage.removeItem(STORE_KEY);
+    if (snapshots.old !== null && old !== null) localStorage.removeItem(OLD_KEY);
+
+    await dataTransaction(['app'], 'readwrite', tx => {
+      const store = tx.objectStore('app'), request = store.get('state');
+      request.onsuccess = () => {
+        const state = request.result;
+        if (!state || state.revision !== dbRevision || JSON.stringify(state.data) !== JSON.stringify(db)) {
+          tx.abort();
+          return;
+        }
+        store.put({ ...state, revision: dbRevision + 1, legacySnapshots: { current: null, old: null } }, 'state');
+      };
+    });
+    dbRevision++;
+    legacySnapshots = { current: null, old: null };
+    $('#legacy-conflict').hidden = true;
+  }
+  const cacheMessage = 'caches' in window
+    ? (await caches.delete('cc-extra'), 'Se ha limpiado la caché de fuentes y portadas externas.')
+    : 'Este navegador no permite limpiar la caché.';
+
+  let updateWarning = '';
+  if ('serviceWorker' in navigator) {
+    try {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration) await registration.update();
+    } catch (error) {
+      console.error('No se pudo comprobar la actualización', error);
+      updateWarning = ' No se pudo comprobar si hay una actualización; vuelve a intentarlo con conexión.';
+    }
+  }
+  return 'Datos comprobados. ' + cacheMessage + updateWarning;
+}
+
 function viewControl() {
   applyTheme(APP_THEME);
-  const usado = (localStorage.getItem(STORE_KEY) || '').length * 2;
-  const kb = n => n > 1024 * 1024 ? (n / 1024 / 1024).toFixed(2) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  const usado = JSON.stringify(db).length * 2;
+  const tamano = n => {
+    if (n < 1024) return Math.round(n) + ' B';
+    if (n < 1024 ** 2) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 ** 3) return (n / 1024 ** 2).toFixed(1) + ' MB';
+    return (n / 1024 ** 3).toFixed(1) + ' GB';
+  };
+  const coverIds = [...new Set(db.calendars.map(c => c.coverId).filter(Boolean))];
+  const coversLoaded = coverIds.every(id => coverBlobs.has(id));
+  const coverSize = coversLoaded ? tamano(coverIds.reduce((sum, id) => sum + coverBlobs.get(id).size, 0)) : 'No disponible';
   const progs = db.calendars.map(progress);
   const totalLeidos = progs.reduce((s, p) => s + p.read, 0);
   const terminados = progs.filter(p => p.finished).length;
@@ -2670,7 +3112,14 @@ function viewControl() {
           <div class="stat"><b>${db.calendars.length}</b><small>calendarios</small></div>
           <div class="stat"><b>${terminados}</b><small>terminados</small></div>
           <div class="stat"><b>${totalLeidos}</b><small>capítulos leídos</small></div>
-          <div class="stat"><b>${kb(usado)}</b><small>en el navegador</small></div>
+          <div class="stat"><b>≈ ${tamano(usado)}</b><small>datos de calendarios</small></div>
+        </div>
+        <div class="almacenamiento">
+          <p>Portadas propias: <b>${coverSize}</b>.</p>
+          <p>Los calendarios y las portadas se guardan en este dispositivo.</p>
+          <p id="storage-estimate" role="status">Consultando la cuota del sitio…</p>
+          <div class="barra" id="storage-bar" role="progressbar" aria-label="Uso estimado de la cuota del sitio" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
+          <p>La cuota del sitio es orientativa: incluye imágenes, caché y otros datos del mismo origen. No garantiza espacio libre en el dispositivo.</p>
         </div>
       </section>
 
@@ -2695,6 +3144,17 @@ function viewControl() {
           <label class="btn" for="impFile">${ic('upload')} Elegir archivo</label>
           <input type="file" id="impFile" accept="application/json,.json" hidden>
         </div>
+        <p id="impStatus" role="status"></p>
+      </section>
+
+      <section class="card panel">
+        <h2 class="sec-titulo">${bubble('reset')} Actualizar y comprobar</h2>
+        <p>Comprueba tus datos en este dispositivo y limpia la caché de fuentes y portadas externas. No sincroniza con otros dispositivos.</p>
+        <div class="acciones">
+          <button class="btn" id="repararApp">${ic('reset')} Comprobar y limpiar</button>
+          <button class="btn" id="exportarLegado" hidden>${ic('download')} Descargar datos anteriores</button>
+        </div>
+        <p id="repararEstado" role="status"></p>
       </section>
 
       <section class="card panel">
@@ -2712,7 +3172,52 @@ function viewControl() {
       </section>
     </div>`;
 
+  const storageEstimate = $('#storage-estimate'), storageBar = $('#storage-bar');
+  if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+    navigator.storage.estimate().then(({ usage, quota }) => {
+      if (!Number.isFinite(usage) || usage < 0 || !Number.isFinite(quota) || quota <= 0) {
+        storageEstimate.textContent = 'Cuota estimada del sitio: no disponible.';
+        return;
+      }
+      const porcentajeReal = usage / quota * 100;
+      const porcentaje = Math.min(100, porcentajeReal);
+      const porcentajeTexto = porcentajeReal > 0 && porcentajeReal < .1 ? '<0,1' : porcentajeReal.toFixed(1).replace('.', ',');
+      const texto = `≈ ${tamano(usage)} usados de ≈ ${tamano(quota)} de cuota (${porcentajeTexto} %).`;
+      storageEstimate.textContent = `Sitio: ${texto}`;
+      storageBar.setAttribute('aria-valuenow', String(porcentaje));
+      storageBar.setAttribute('aria-valuetext', texto);
+      storageBar.firstElementChild.style.width = porcentaje + '%';
+      storageBar.hidden = false;
+    }).catch(error => {
+      console.error('No se pudo consultar la cuota del sitio', error);
+      storageEstimate.textContent = 'Cuota estimada del sitio: no disponible.';
+    });
+  } else {
+    storageEstimate.textContent = 'Cuota estimada del sitio: no disponible en este navegador.';
+  }
+
   $('#expAll').addEventListener('click', () => exportCalendars(db.calendars, `chapter-and-chill-${todayKey()}.json`));
+  $('#exportarLegado').addEventListener('click', exportarDatosAntiguos);
+  $('#repararApp').addEventListener('click', async e => {
+    const button = e.currentTarget;
+    if (!await confirmar({
+      titulo: '¿Comprobar y limpiar?', texto: 'Se comprobarán tus calendarios y portadas guardadas. Se limpiará la caché de fuentes y portadas externas; pueden necesitar conexión para volver a cargarse.',
+      nota: 'Tus calendarios no se borrarán', notaIcon: 'save', icono: 'reset', ok: 'Comprobar y limpiar', okIcon: 'reset'
+    })) return;
+    const status = $('#repararEstado');
+    if (!status || !button.isConnected) return;
+    button.disabled = true;
+    status.textContent = 'Comprobando datos y limpiando caché…';
+    try {
+      status.textContent = await verificarYLimpiar();
+    } catch (error) {
+      console.error('No se pudo completar la comprobación', error);
+      status.textContent = error.message || 'No se pudo completar la comprobación. Tus datos no se han borrado.';
+      if ($('#exportarLegado')) $('#exportarLegado').hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
   $('#expCsv').addEventListener('click', exportCSV);
   $('#expTxt').addEventListener('click', () => {
     copyText('Mis lecturas · Chapter & Chill\n' + db.calendars.map((c, i) =>
@@ -2735,16 +3240,20 @@ function viewControl() {
       titulo: '¿Borrar toda la estantería?', texto: 'Se eliminarán todos tus calendarios de este navegador.',
       nota: 'Exporta una copia antes', notaIcon: 'download', icono: 'trash', ok: 'Borrar todo', okIcon: 'trash', peligro: true
     })) return;
+    const backup = db.calendars;
     db.calendars = [];
-    saveDB();
-    toast('Todo borrado', 'trash');
+    if (!await saveDB([], true)) { db.calendars = backup; return; }
+    const cleaned = await removeUnusedCovers(backup.map(c => c.coverId));
+    if (cleaned) toast('Todo borrado', 'trash');
     viewControl();
   });
-  $('#restaurar').addEventListener('click', () => {
+  $('#restaurar').addEventListener('click', async () => {
+    const backup = db.calendars;
     db.calendars = db.calendars.filter(c => c.id !== 'wild-love');
     db.calendars.push(seedWildLove());
-    saveDB();
-    toast('Wild Love restaurado', 'heart');
+    if (!await saveDB([], true)) { db.calendars = backup; return; }
+    const cleaned = await removeUnusedCovers(backup.filter(c => c.id === 'wild-love').map(c => c.coverId));
+    if (cleaned) toast('Wild Love restaurado', 'heart');
     viewControl();
   });
   $$('[data-exp]').forEach(b => b.addEventListener('click', () => {
@@ -2766,6 +3275,14 @@ if (navigator.storage && navigator.storage.persist) {
 }
 $('#footer').innerHTML = `${ic('save')} Todo se guarda en este navegador · Exporta tu copia desde Control`;
 hydrateIcons();
+$('#legacy-download').addEventListener('click', exportarDatosAntiguos);
+window.addEventListener('storage', e => {
+  if (!appReady || !legacySnapshots || e.newValue === null) return;
+  if ((e.key === STORE_KEY && e.newValue !== legacySnapshots.current) ||
+    (e.key === OLD_KEY && legacySnapshots.old !== null && e.newValue !== legacySnapshots.old)) {
+    $('#legacy-conflict').hidden = false;
+  }
+});
 
 const menuBtn = $('#menu-btn'), navEl = $('#nav');
 function setMenu(abrir) {
@@ -2775,6 +3292,7 @@ function setMenu(abrir) {
 // Si el logo y el menú no caben juntos (o la pantalla es muy estrecha) se usa el desplegable
 function checkHeader() {
   const bar = $('.topbar'), wrap = $('.wrap', bar);
+  bar.classList.add('midiendo');
   bar.classList.remove('estrecha', 'compacta', 'mini');
   const cs = getComputedStyle(wrap);
   const libre = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -2784,15 +3302,41 @@ function checkHeader() {
   if (innerWidth < 480 || !cabe()) bar.classList.add('estrecha');
   if (!cabe()) bar.classList.add('mini');
   if (!bar.classList.contains('estrecha')) setMenu(false);
+  // Aplica el estado definitivo antes de volver a activar la transición.
+  void navEl.offsetWidth;
+  bar.classList.remove('midiendo');
 }
 menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(!navEl.classList.contains('abierto')); });
 navEl.addEventListener('click', () => setMenu(false));
 document.addEventListener('click', e => { if (navEl.classList.contains('abierto') && !navEl.contains(e.target)) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && navEl.classList.contains('abierto')) { setMenu(false); menuBtn.focus(); } });
-window.addEventListener('resize', checkHeader);
+let anchoCabecera = window.innerWidth;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === anchoCabecera) return;
+  anchoCabecera = window.innerWidth;
+  checkHeader();
+});
 if (document.fonts) document.fonts.ready.then(checkHeader);
 checkHeader();
-route();
+async function iniciarApp() {
+  try {
+    await loadDB();
+    try {
+      await loadCovers();
+    } catch (error) {
+      console.error('No se pudieron cargar las portadas', error);
+      toast('No se pudieron cargar algunas imágenes guardadas.', 'warning');
+    }
+    appReady = true;
+    route();
+  } catch (error) {
+    console.error('No se pudieron cargar o migrar los datos', error);
+    $('#app').innerHTML = `<section class="card"><h1>No se pudieron cargar tus calendarios</h1><p>Tus datos anteriores no se han borrado. Comprueba el espacio disponible y vuelve a intentarlo.</p><div class="acciones"><button class="btn primario" id="reintentar">Reintentar</button><button class="btn" id="exportar-antiguos">Descargar datos anteriores</button></div></section>`;
+    $('#reintentar').addEventListener('click', () => location.reload());
+    $('#exportar-antiguos').addEventListener('click', exportarDatosAntiguos);
+  }
+}
+iniciarApp();
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Chapter & Chill · service worker
 // Sube VERSION cada vez que publiques cambios para renovar la caché.
-const VERSION = 'v1';
+const VERSION = 'v8';
 const APP = `cc-app-${VERSION}`;
 const EXTRA = 'cc-extra';           // fuentes y portadas (se conserva entre versiones)
 const EXTRA_MAX = 120;
@@ -9,6 +9,8 @@ const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './fonts/Caveat.ttf',
+  './fonts/PatrickHand-Regular.ttf',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -38,7 +40,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // La búsqueda de portadas de Google Books siempre va a la red
+  // Mantiene el comportamiento de los enlaces antiguos de Google Books
   if (url.hostname === 'www.googleapis.com') return;
 
   // La app: primero la red (para recibir cambios) y, sin conexión, la copia guardada

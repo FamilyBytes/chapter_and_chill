@@ -13,9 +13,12 @@ icons/
   icon-512.png
   icon-maskable-512.png
   apple-touch-icon.png   ← 180×180 para iPhone
+fonts/
+  Caveat.ttf y PatrickHand-Regular.ttf ← fuentes para la app y las tarjetas
+  *-OFL.txt              ← licencias de las fuentes
 ```
 
-Sube todo a la raíz del repositorio, respetando la carpeta `icons/`.
+Sube todo a la raíz del repositorio, respetando las carpetas `icons/` y `fonts/`.
 
 > Si generas los PNG tú misma desde los SVG: `icon-192.png` (192×192) y `icon-512.png` (512×512) salen de `icon.svg`. `icon-maskable-512.png` (512×512) y `apple-touch-icon.png` (180×180) salen de `icon-maskable.svg`. Sin estos PNG el service worker no se instala.
 
@@ -53,12 +56,17 @@ Tus calendarios no se suben a GitHub: solo se sube el código. Los datos viven e
 ## 5. Publicar cambios
 
 1. Sube el `index.html` nuevo (y lo que hayas cambiado).
-2. En `sw.js`, cambia `const VERSION = 'v1'` por `'v2'`, `'v3'`… y súbelo también.
+2. En `sw.js`, incrementa `VERSION` (por ejemplo, de `'v8'` a `'v9'`) y súbelo también.
 3. Cierra y vuelve a abrir la app con conexión. Si no ves el cambio, ciérrala del todo una segunda vez.
 
 ## Ten en cuenta
 
-- **Sin conexión:** la app, las fuentes y las portadas que ya hayas visto funcionan sin internet. La búsqueda de portadas necesita conexión.
-- **Copias:** exporta de vez en cuando. Si desinstalas la app o borras los datos del navegador, se pierden los calendarios.
+- **Sin conexión:** la app, las fuentes y las portadas que ya hayas visto funcionan sin internet.
+- **Portadas propias:** puedes elegir una imagen de hasta 20 MB; se reduce y guarda en el dispositivo, sin subirla a un servidor. El espacio disponible depende del navegador.
+- **Compartir:** descarga la tarjeta elegida como PNG desde «Comparte tu lectura». Se genera en el dispositivo y funciona sin conexión cuando la app está instalada o guardada en caché. Si una portada antigua por enlace bloquea la descarga, súbela desde Editar. Para generar imágenes, abre la app desde su dirección web o instalada, no directamente como archivo.
+- **Migración:** los calendarios y ajustes de versiones anteriores pasan automáticamente a IndexedDB al abrir la app. En Control, «Comprobar y limpiar» verifica los datos y las portadas antes de retirar datos anteriores verificados y limpiar la caché de fuentes y portadas externas. No sincroniza dispositivos. Haz una copia antes de actualizar y cierra las demás pestañas de la versión antigua; si cambian datos en otra pestaña, la app avisa en vez de sobrescribirlos.
+- **Datos anteriores modificados:** si aparece un aviso, descarga esos datos y exporta también una copia completa actual antes de importar nada. La opción «Combinar» reemplaza los calendarios con el mismo identificador; no fusiona sus cambios.
+- **Almacenamiento:** el resumen de Control muestra tamaños aproximados y una barra de cuota cuando el navegador facilita esa estimación. La cuota incluye la caché y no garantiza que haya espacio libre en el dispositivo.
+- **Copias:** exporta de vez en cuando. Las copias JSON incluyen las portadas propias; las portadas por enlace de calendarios antiguos siguen dependiendo del enlace. Si desinstalas la app o borras los datos del navegador, puedes perder calendarios e imágenes.
 - **No cambies la dirección:** si renombras el repositorio, la app instalada se queda en la antigua y los datos no se mudan.
 - **Probar en el ordenador:** abrir `index.html` con doble clic funciona, pero sin modo instalable. Para probar la PWA hace falta un servidor, por ejemplo `npx serve .` y abrir `http://localhost:3000`.
